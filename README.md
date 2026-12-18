@@ -9,30 +9,35 @@ keys are bundled.
 Published by **Asdale Dynamics, LLC** — beginner-friendly AI education, books,
 and practical tools. Credit: Asdale Dynamics, LLC.
 
-## Usage
+## Who this is for
 
-Make the CLI executable and run it against a SKU record JSON file:
+Resellers who list the same item on both eBay and Amazon today. Each marketplace
+wants a different title style — eBay caps titles at 80 characters and rewards
+keyword-dense titles, while Amazon allows 200 characters and works best with a
+brand-first title. This tool writes both versions from a single record so you
+don't retype the same details by hand for every site.
+
+## Quick start
+
+Make sure you have Node.js (version 22 or newer), then run:
 
 ```bash
-# Draft both eBay and Amazon listings (default)
-node bin/resale-crossposter sku.json
+# 1. Create a SKU record for your item (see format below)
+cp test/fixtures/sample-sku.json my-item.json
+# Edit my-item.json with your item's details
 
-# Draft only the eBay listing
-node bin/resale-crossposter sku.json --platform ebay
+# 2. Draft both eBay and Amazon listings
+node bin/resale-crossposter my-item.json
 
-# Draft only the Amazon listing
-node bin/resale-crossposter sku.json --platform amazon
+# 3. Draft only one platform
+node bin/resale-crossposter my-item.json --platform ebay
+node bin/resale-crossposter my-item.json --platform amazon
 
-# Write the draft to a file instead of printing it
-node bin/resale-crossposter sku.json --output ebay.txt
+# 4. Save a draft to a file instead of printing it
+node bin/resale-crossposter my-item.json --output ebay-draft.txt
 
-# Request JSON output
-node bin/resale-crossposter sku.json --format json
-
-# Optional LLM rewriting through a configurable endpoint (no key bundled)
-node bin/resale-crossposter sku.json \
-  --llm-endpoint http://localhost:1234/v1/chat/completions \
-  --llm-model llama-3
+# 5. Get JSON output (useful for feeding into other tools)
+node bin/resale-crossposter my-item.json --format json
 ```
 
 ## SKU record format
@@ -68,31 +73,34 @@ A sample record is included at `test/fixtures/sample-sku.json`.
 
 ## Options
 
-| Option | Description |
-|--------|-------------|
-| `<sku-file>` | Path to the SKU record JSON (required) |
+| Option | What it does |
+|--------|--------------|
+| `<sku-file>` | Path to the SKU record JSON file (required) |
 | `--platform ebay\|amazon\|both` | Platform(s) to draft (default: both) |
-| `--output FILE` | Write output to FILE instead of stdout |
+| `--output FILE` | Write output to FILE instead of printing it |
 | `--format text\|json` | Output format (default: text) |
 | `--llm-endpoint URL` | Optional LLM rewrite endpoint (OpenAI-compatible) |
 | `--llm-model NAME` | LLM model name (default: local-model) |
 | `--llm-timeout MS` | LLM request timeout in ms (default: 10000) |
-| `--help` | Show help |
+| `--help` | Show this help |
 
 ## Optional LLM rewriting
 
 When `--llm-endpoint` is provided, each draft is sent to the endpoint for
-rewriting before being printed. The original draft is kept unchanged if the
-endpoint is unreachable, returns an error, or times out, so the CLI never
-depends on an LLM.
+rewriting before being printed. The endpoint should be OpenAI-compatible
+(`/v1/chat/completions`). No API keys are bundled.
 
-No API keys are bundled. If you want to send one, provide it through the
-`RESALE_LLM_API_KEY` environment variable:
+If you want to send one, provide it through the `RESALE_LLM_API_KEY`
+environment variable:
 
 ```bash
 RESALE_LLM_API_KEY=your-key node bin/resale-crossposter sku.json \
-  --llm-endpoint http://localhost:1234/v1/chat/completions
+  --llm-endpoint http://localhost:1234/v1/chat/completions \
+  --llm-model llama-3
 ```
+
+The CLI never depends on the LLM. If the endpoint is unreachable, returns an
+error, or times out, the original draft is printed unchanged.
 
 ## Tests
 
@@ -101,6 +109,9 @@ Run the offline test suite with no network and no dependencies:
 ```bash
 npm test
 ```
+
+All tests cover formatting behavior: title length limits, descriptions,
+item specifics, SKU validation, LLM degradation, and CLI invocation.
 
 ## License
 
