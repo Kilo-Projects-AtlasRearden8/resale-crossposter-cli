@@ -1,0 +1,19 @@
+{
+  "name": "resale-crossposter-cli",
+  "version": "1.0.0",
+  "description": "CLI that drafts eBay and Amazon listing text (title, description, item specifics) from one SKU record, with optional LLM rewriting through a configurable endpoint.",
+  "bin": {
+    "resale-crossposter": "./bin/resale-crossposter"
+  },
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "files": [
+    "bin",
+    "src"
+  ],
+  "engines": {
+    "node": ">=22"
+  }
+}

@@ -1,0 +1,84 @@
+#!/usr/bin/env node
+import { draftListings, render } from '../src/index.js';
+
+function usage() {
+  return `Usage: resale-crossposter <sku-file> [options]
+
+Draft eBay and Amazon listing text (title, description, item specifics) from
+one SKU record. Optional LLM rewriting through a configurable endpoint.
+
+Options:
+  --platform ebay|amazon|both   Platform(s) to draft (default: both)
+  --output FILE                 Write output to FILE instead of stdout
+  --format text|json            Output format (default: text)
+  --llm-endpoint URL            Optional LLM rewrite endpoint (OpenAI-compatible)
+  --llm-model NAME              LLM model name (default: local-model)
+  --llm-timeout MS              LLM request timeout in ms (default: 10000)
+  --help                        Show this help
+
+Examples:
+  resale-crossposter sku.json
+  resale-crossposter sku.json --platform ebay --output ebay.txt
+  resale-crossposter sku.json --llm-endpoint http://localhost:1234/v1/chat/completions --llm-model llama-3
+`;
+}
+
+function parseArgs(argv) {
+  const options = {};
+  let skuFile = null;
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    if (arg === '--help' || arg === '-h') {
+      console.log(usage());
+      process.exit(0);
+    } else if (arg === '--platform') {
+      options.platform = argv[++i];
+    } else if (arg === '--output') {
+      options.output = argv[++i];
+    } else if (arg === '--format') {
+      options.format = argv[++i];
+    } else if (arg === '--llm-endpoint') {
+      options.llmEndpoint = argv[++i];
+    } else if (arg === '--llm-model') {
+      options.llmModel = argv[++i];
+    } else if (arg === '--llm-timeout') {
+      options.llmTimeoutMs = Number(argv[++i]);
+    } else if (arg.startsWith('--')) {
+      console.error(`Unknown option: ${arg}`);
+      console.error(usage());
+      process.exit(2);
+    } else if (!skuFile) {
+      skuFile = arg;
+    } else {
+      console.error(`Unexpected argument: ${arg}`);
+      console.error(usage());
+      process.exit(2);
+    }
+  }
+  return { options, skuFile };
+}
+
+async function main() {
+  const { options, skuFile } = parseArgs(process.argv.slice(2));
+  if (!skuFile) {
+    console.error('Error: SKU file is required.');
+    console.error(usage());
+    process.exit(2);
+  }
+
+  try {
+    const result = await draftListings(skuFile, options);
+    const output = render(result, options);
+    if (options.output) {
+      const fs = await import('node:fs');
+      fs.writeFileSync(options.output, output, 'utf8');
+    } else {
+      process.stdout.write(output);
+    }
+  } catch (error) {
+    console.error(`Error: ${error.message}`);
+    process.exit(1);
+  }
+}
+
+main();

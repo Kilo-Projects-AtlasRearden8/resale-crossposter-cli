@@ -1,0 +1,23 @@
+{
+  "sku": "CAM-CANON-M50-001",
+  "brand": "Canon",
+  "model": "EOS M50",
+  "title": "Canon EOS M50 Mirrorless Camera",
+  "condition": "Used - Like New",
+  "conditionNotes": "Includes box, battery, and strap. Light signs of use, fully functional.",
+  "description": "Canon EOS M50 mirrorless camera with 15-45mm lens. Great for photo and video.",
+  "features": [
+    "24.1 MP APS-C CMOS sensor",
+    "Dual Pixel autofocus",
+    "4K video recording",
+    "Vari-angle touchscreen"
+  ],
+  "specifics": {
+    "Optical Zoom": "3x",
+    "Screen Size": "3.0 in",
+    "Wi-Fi": "Yes",
+    "Megapixels": "24.1 MP"
+  },
+  "price": "599.00",
+  "quantity": 1
+}
